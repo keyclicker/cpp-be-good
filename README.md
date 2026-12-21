@@ -36,3 +36,13 @@ nix develop -c be-good check
 
 The kit only needs its tools on `PATH` and `BE_GOOD_HOME` set, so the Nix shell
 can be swapped for another environment manager.
+
+## Licence
+
+| What | Licence | File |
+| --- | --- | --- |
+| The kit: everything except `template/` | MPL-2.0 | [`LICENSE`](LICENSE) |
+| The template: `template/` | MIT | [`LICENSE-template`](LICENSE-template) |
+
+Changes to the kit's own files stay open. A project that uses the kit, or
+starts from the template, picks its own licence.
