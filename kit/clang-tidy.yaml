@@ -1,0 +1,33 @@
+# Every check is on unless it is listed here with a reason.
+Checks:
+  - '*'
+
+  # House rules of other projects.
+  - '-abseil-*'
+  - '-altera-*'
+  - '-android-*'
+  - '-boost-*'
+  - '-darwin-*'
+  - '-fuchsia-*'
+  - '-google-*'
+  - '-linuxkernel-*'
+  - '-llvm-*'
+  - '-llvmlibc-*'
+  - '-mpi-*'
+  - '-objc-*'
+  - '-openmp-*'
+  - '-zircon-*'
+
+  # The static analyzer is slow: it runs in the `analyze` preset.
+  - '-clang-analyzer-*'
+
+  # Does not understand `import`: reports every std name as missing.
+  - '-misc-include-cleaner'
+
+  # The dialect writes the return type first.
+  - '-modernize-use-trailing-return-type'
+
+WarningsAsErrors: '*'
+
+# libc++'s `std` module is not project code.
+ExcludeHeaderFilterRegex: '/libc\+\+/v1/std'

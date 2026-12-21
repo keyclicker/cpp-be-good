@@ -1,0 +1,4 @@
+{
+  "version": 10,
+  "include": ["$penv{BE_GOOD_HOME}/cmake/presets.json"]
+}

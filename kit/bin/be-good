@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run a kit recipe against the project in the current directory.
+
+exec just \
+  --justfile "${BE_GOOD_HOME:?run inside the kit dev shell}/justfile" \
+  --working-directory . \
+  "$@"
