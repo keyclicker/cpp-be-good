@@ -1,0 +1,99 @@
+{
+  "version": 10,
+  "$comment": [
+    "Presets select the toolchain and every flag that changes the ABI.",
+    "Diagnostics and language standards live in BeGood.cmake."
+  ],
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_MODULE_PATH": "$penv{BE_GOOD_HOME}/cmake",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true
+      },
+      "warnings": { "unusedCli": false }
+    },
+    {
+      "name": "clang",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS": "clang-scan-deps"
+      },
+      "environment": {
+        "CFLAGS": "$env{BE_GOOD_SANITIZE}",
+        "CXXFLAGS": "-stdlib=libc++ -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG $env{BE_GOOD_SANITIZE}"
+      }
+    },
+    {
+      "name": "dev",
+      "displayName": "Clang with ASan and UBSan",
+      "inherits": "clang",
+      "environment": {
+        "BE_GOOD_SANITIZE": "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "Clang with TSan",
+      "inherits": "clang",
+      "environment": {
+        "BE_GOOD_SANITIZE": "-fsanitize=thread -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "lint",
+      "displayName": "Clang with clang-tidy on every compile",
+      "inherits": "clang",
+      "cacheVariables": {
+        "CMAKE_C_CLANG_TIDY": "clang-tidy;--config-file=$penv{BE_GOOD_HOME}/clang-tidy.yaml",
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy;--config-file=$penv{BE_GOOD_HOME}/clang-tidy.yaml"
+      }
+    },
+    {
+      "name": "analyze",
+      "displayName": "Clang with the static analyzer on every compile",
+      "inherits": "clang",
+      "cacheVariables": {
+        "CMAKE_C_CLANG_TIDY": "clang-tidy;--config-file=$penv{BE_GOOD_HOME}/clang-tidy.yaml;--checks=-*,clang-analyzer-*",
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy;--config-file=$penv{BE_GOOD_HOME}/clang-tidy.yaml;--checks=-*,clang-analyzer-*"
+      }
+    },
+    {
+      "name": "gcc",
+      "displayName": "GCC with libstdc++ assertions",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      },
+      "environment": {
+        "CXXFLAGS": "-D_GLIBCXX_ASSERTIONS"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "tsan", "configurePreset": "tsan" },
+    { "name": "lint", "configurePreset": "lint" },
+    { "name": "analyze", "configurePreset": "analyze" },
+    { "name": "gcc", "configurePreset": "gcc" }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    { "name": "dev", "inherits": "base", "configurePreset": "dev" },
+    { "name": "tsan", "inherits": "base", "configurePreset": "tsan" },
+    { "name": "gcc", "inherits": "base", "configurePreset": "gcc" }
+  ]
+}

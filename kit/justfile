@@ -1,0 +1,67 @@
+# Checks for a cpp-be-good project, grouped into tiers by cost.
+# Run a recipe with `be-good <recipe>` from the project root.
+#
+# Builds print nothing on success: every line costs an agent attention.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set quiet := true
+
+kit := env("BE_GOOD_HOME")
+format := "clang-format --style=file:" + kit / "clang-format.yaml"
+sources := "'*.c' '*.h' '*.cpp' '*.cppm' ':(exclude)build'"
+
+# Tracked and new source files, NUL-separated.
+list_sources := (
+    "git ls-files -z --cached --others --exclude-standard -- " + sources
+)
+
+# List the recipes.
+[private]
+default:
+    just --justfile "{{ justfile() }}" --list --unsorted
+
+# Build with Clang under ASan and UBSan.
+[group("tier 0: after every edit")]
+build: (_build "dev")
+
+# Build and run the tests under ASan and UBSan.
+[group("tier 1: when a change is ready to try")]
+test: (_test "dev")
+
+# Format every source file in place.
+[group("tier 1: when a change is ready to try")]
+fmt:
+    {{ list_sources }} | xargs -0 -r {{ format }} -i
+
+# Run clang-tidy on every source file.
+[group("tier 2: before handing work back")]
+lint: (_build "lint")
+
+# Check formatting, lint, and test on Clang and GCC.
+[group("tier 2: before handing work back")]
+check: _fmt-check lint test (_test "gcc")
+
+# Run the static analyzer on every source file.
+[group("tier 3: before merging")]
+analyze: (_build "analyze")
+
+# Run `check`, the static analyzer, and the tests under TSan.
+[group("tier 3: before merging")]
+audit: check analyze (_test "tsan")
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+# Fail when a source file is not formatted.
+_fmt-check:
+    {{ list_sources }} | xargs -0 -r {{ format }} --dry-run -Werror
+
+# Configure and build one preset.
+_build preset:
+    cmake --preset {{ preset }} > /dev/null
+    cmake --build --preset {{ preset }} -- --quiet
+
+# Build one preset and run its tests.
+_test preset: (_build preset)
+    ctest --preset {{ preset }}

@@ -1,0 +1,5 @@
+# One formatting style for every C and C++ file.
+BasedOnStyle: LLVM
+
+# A function body gets its own lines unless it is empty.
+AllowShortFunctionsOnASingleLine: Empty
